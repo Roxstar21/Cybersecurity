@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEC_OPS // RAJWANT_SARMA</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts: JetBrains Mono (The Hacker Font) -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ops: {
+                            bg: '#050505',
+                            panel: '#0a0a0a',
+                            green: '#00ff41', // Matrix Green
+                            red: '#ff003c',   // Cyberpunk Red
+                            cyan: '#00f0ff',  // Electric Cyan
+                            dim: '#1a1a1a',
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'scan': 'scan 4s linear infinite',
+                        'glitch': 'glitch 1s linear infinite',
+                    },
+                    keyframes: {
+                        scan: {
+                            '0%': { backgroundPosition: '0% 0%' },
+                            '100%': { backgroundPosition: '0% 100%' },
+                        },
+                        glitch: {
+                            '2%, 64%': { transform: 'translate(2px,0) skew(0deg)' },
+                            '4%, 60%': { transform: 'translate(-2px,0) skew(0deg)' },
+                            '62%': { transform: 'translate(0,0) skew(5deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            cursor: crosshair;
+        }
+        
+        /* CRT Scanline Effect */
+        .scanlines {
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.2) 50%,
+                rgba(0,0,0,0.2)
+            );
+            background-size: 100% 4px;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Matrix Canvas */
+        #matrix-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        /* Cyber Borders */
+        .cyber-card {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid #1a1a1a;
+            position: relative;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        
+        .cyber-card:hover {
+            border-color: #00ff41;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.1);
+        }
+
+        /* Corner Accents */
+        .corner {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 2px solid #00ff41;
+            transition: all 0.3s;
+        }
+        .corner-tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+        .corner-tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+        .corner-br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+        .cyber-card:hover .corner {
+            width: 100%;
+            height: 100%;
+            border-color: #00ff41;
+            opacity: 0.1;
+            background: #00ff41;
+        }
+
+        /* Glitch Text */
+        .glitch-hover:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: #ff003c;
+        }
+    </style>
+</head>
+<body class="font-mono selection:bg-ops-green selection:text-black">
+
+    <div class="scanlines"></div>
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Top Status Bar -->
+    <nav class="fixed w-full z-40 top-0 border-b border-ops-dim bg-ops-bg/90 backdrop-blur">
+        <div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-2 h-2 bg-ops-green rounded-full animate-pulse-fast"></div>
+                <span class="text-xs tracking-[0.2em] text-ops-green">SEC_OPS_TERMINAL // V.4.0</span>
+            </div>
+            <div class="text-xs text-gray-500 hidden md:block">
+                IP: <span id="user-ip">127.0.0.1</span> // ENCRYPTED
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Interface -->
+    <main class="pt-24 px-6 pb-12 max-w-7xl mx-auto">
+        
+        <!-- Hero Section -->
+        <section class="grid md:grid-cols-2 gap-12 items-center mb-32">
+            <div>
+                <div class="inline-block px-2 py-1 mb-4 border border-ops-red/30 text-ops-red text-xs bg-ops-red/5">
+                    ⚠ THREAT_LEVEL: HIGH
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 text-white leading-tight">
+                    RAJWANT<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-ops-green to-ops-cyan">SARMA</span>
+                </h1>
+                <p class="text-gray-400 text-lg mb-8 leading-relaxed border-l-2 border-ops-dim pl-4">
+                    Cybersecurity Analyst & Penetration Tester. <br>
+                    Specializing in <span class="text-white">Network Defense</span>, <span class="text-white">Ethical Hacking</span>, and <span class="text-white">Security Automation</span>.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#projects" class="group relative px-6 py-3 bg-ops-green text-black font-bold hover:bg-white transition-all overflow-hidden">
+                        <span class="relative z-10">INITIATE_PROJECTS</span>
+                        <div class="absolute inset-0 bg-white transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300"></div>
+                    </a>
+                    <a href="https://github.com/Roxstar21" class="px-6 py-3 border border-ops-dim text-white hover:border-ops-green hover:text-ops-green transition-all">
+                        // GITHUB_ACCESS
+                    </a>
+                </div>
+            </div>
+
+            <!-- Terminal Visual -->
+            <div class="cyber-card p-4 rounded bg-black min-h-[300px] font-mono text-sm relative group">
+                <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                
+                <div class="flex items-center gap-2 mb-4 border-b border-ops-dim pb-2">
+                    <div class="w-3 h-3 rounded-full bg-ops-red"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-ops-green"></div>
+                    <span class="ml-2 text-gray-500 text-xs">root@kali:~</span>
+                </div>
+                <div id="terminal-content" class="space-y-1 text-gray-300">
+                    <!-- JS will type here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills "Arsenals" -->
+        <section class="mb-32">
+            <div class="flex items-end gap-4 mb-12 border-b border-ops-dim pb-4">
+                <h2 class="text-3xl font-bold text-white">OPERATIONAL_ARSENAL</h2>
+                <span class="text-ops-green text-xs mb-1">Status: DEPLOYED</span>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Skill 1 -->
+                <div class="cyber-card p-6 hover:bg-ops-green/5 group">
+                    <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+                    <i data-lucide="shield-alert" class="w-8 h-8 text-ops-red mb-4 group-hover:animate-pulse"></i>
+                    <h3 class="text-white font-bold mb-1">Pen-Testing</h3>
+                    <p class="text-xs text-gray-500">Metasploit, Burp Suite</p>
+                </div>
+                <!-- Skill 2 -->
+                <div class="cyber-card p-6 hover:bg-ops-green/5 group">
+                    <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+                    <i data-lucide="network" class="w-8 h-8 text-ops-cyan mb-4 group-hover:animate-pulse"></i>
+                    <h3 class="text-white font-bold mb-1">Network Sec</h3>
+                    <p class="text-xs text-gray-500">Wireshark, Nmap</p>
+                </div>
+                <!-- Skill 3 -->
+                <div class="cyber-card p-6 hover:bg-ops-green/5 group">
+                    <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+                    <i data-lucide="lock" class="w-8 h-8 text-ops-green mb-4 group-hover:animate-pulse"></i>
+                    <h3 class="text-white font-bold mb-1">Cryptography</h3>
+                    <p class="text-xs text-gray-500">OpenSSL, Python</p>
+                </div>
+                <!-- Skill 4 -->
+                <div class="cyber-card p-6 hover:bg-ops-green/5 group">
+                    <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+                    <i data-lucide="terminal" class="w-8 h-8 text-white mb-4 group-hover:animate-pulse"></i>
+                    <h3 class="text-white font-bold mb-1">Scripting</h3>
+                    <p class="text-xs text-gray-500">Bash, Python, C++</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="mb-32">
+            <div class="flex items-end gap-4 mb-12 border-b border-ops-dim pb-4">
+                <h2 class="text-3xl font-bold text-white">ACTIVE_MISSIONS</h2>
+                <span class="text-ops-cyan text-xs mb-1">CLEARANCE: TOP SECRET</span>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                
+                <!-- Project 1: Port Scanner -->
+                <div class="cyber-card group h-full flex flex-col">
+                    <div class="h-48 bg-black border-b border-ops-dim relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-[url('https://media.giphy.com/media/L8KB366uPGxsha0J6Z/giphy.gif')] bg-cover opacity-20"></div>
+                        <i data-lucide="radar" class="w-16 h-16 text-ops-green relative z-10 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-white group-hover:text-ops-green transition-colors">NET_SCANNER_V1</h3>
+                            <span class="px-2 py-1 text-[10px] border border-ops-green text-ops-green">PYTHON</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-6 flex-1">
+                            Multi-threaded network vulnerability scanner. Identifies open ports, service versions, and potential entry points on target IP ranges.
+                        </p>
+                        <a href="https://github.com/Roxstar21" class="w-full py-2 border border-ops-dim text-center text-sm hover:bg-white hover:text-black transition-all">
+                            // VIEW_SOURCE
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 2: Steganography -->
+                <div class="cyber-card group h-full flex flex-col">
+                    <div class="h-48 bg-black border-b border-ops-dim relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-[url('https://media.giphy.com/media/26tn33ai01UfJoAdW/giphy.gif')] bg-cover opacity-20"></div>
+                        <i data-lucide="image" class="w-16 h-16 text-ops-cyan relative z-10 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-white group-hover:text-ops-cyan transition-colors">IMG_STEGANO</h3>
+                            <span class="px-2 py-1 text-[10px] border border-ops-cyan text-ops-cyan">CRYPTO</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-6 flex-1">
+                            Advanced Least Significant Bit (LSB) steganography tool. Hides encrypted text data inside image pixels without visual distortion.
+                        </p>
+                        <a href="https://github.com/Roxstar21" class="w-full py-2 border border-ops-dim text-center text-sm hover:bg-white hover:text-black transition-all">
+                            // VIEW_SOURCE
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 3: Password Auditor -->
+                <div class="cyber-card group h-full flex flex-col">
+                    <div class="h-48 bg-black border-b border-ops-dim relative overflow-hidden flex items-center justify-center">
+                        <div class="absolute inset-0 bg-[url('https://media.giphy.com/media/3o7qE1YN7aQf3olljG/giphy.gif')] bg-cover opacity-20"></div>
+                        <i data-lucide="key" class="w-16 h-16 text-ops-red relative z-10 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold text-white group-hover:text-ops-red transition-colors">PASS_AUDITOR</h3>
+                            <span class="px-2 py-1 text-[10px] border border-ops-red text-ops-red">SECURITY</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-6 flex-1">
+                            Credential strength analyzer. Calculates entropy, checks against breached databases (HIBP API), and generates quantum-safe passwords.
+                        </p>
+                        <a href="https://github.com/Roxstar21" class="w-full py-2 border border-ops-dim text-center text-sm hover:bg-white hover:text-black transition-all">
+                            // VIEW_SOURCE
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-ops-dim pt-12 pb-6 text-center">
+            <h2 class="text-2xl font-bold text-white mb-8">SECURE_CHANNEL_LINK</h2>
+            <div class="flex justify-center gap-8 mb-8">
+                <a href="mailto:rajwant.sarma@gmail.com" class="text-gray-500 hover:text-ops-green transition-colors glitch-hover">
+                    [ EMAIL_ENCRYPTED ]
+                </a>
+                <a href="https://linkedin.com/in/rajwant-sarma-67810528b/" class="text-gray-500 hover:text-ops-cyan transition-colors glitch-hover">
+                    [ LINKEDIN_PROFILE ]
+                </a>
+                <a href="https://github.com/Roxstar21" class="text-gray-500 hover:text-white transition-colors glitch-hover">
+                    [ GITHUB_REPO ]
+                </a>
+            </div>
+            <p class="text-xs text-gray-700 font-mono">
+                SYSTEM_ID: RAJWANT // © 2025 // NO_SYSTEM_IS_SAFE
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Matrix Rain Canvas
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const letters = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+
+            for(let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 33);
+
+        // Terminal Typing Effect
+        const terminalContent = document.getElementById('terminal-content');
+        const logs = [
+            "> Initializing Cyber_Deck...",
+            "> Loading Modules: [NMAP, METASPLOIT, WIRESHARK]",
+            "> Connecting to secure proxy...",
+            "> Connection established: 10.0.0.42",
+            "> Access Granted.",
+            "> Welcome, Operator Rajwant."
+        ];
+
+        let logIndex = 0;
+        let charIndex = 0;
+
+        function typeLog() {
+            if (logIndex < logs.length) {
+                const line = logs[logIndex];
+                if (charIndex < line.length) {
+                    // Check if current line div exists, else create
+                    let currentDiv = terminalContent.lastElementChild;
+                    if (!currentDiv || currentDiv.dataset.completed === "true") {
+                        currentDiv = document.createElement('div');
+                        terminalContent.appendChild(currentDiv);
+                    }
+                    currentDiv.textContent += line.charAt(charIndex);
+                    charIndex++;
+                    setTimeout(typeLog, 30);
+                } else {
+                    terminalContent.lastElementChild.dataset.completed = "true";
+                    logIndex++;
+                    charIndex = 0;
+                    setTimeout(typeLog, 500);
+                }
+            }
+        }
+        
+        // Start typing after a slight delay
+        setTimeout(typeLog, 1000);
+
+        // Responsive Resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
